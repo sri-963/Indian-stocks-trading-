@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 st.set_page_config(page_title="AI Market Predictor", page_icon="📈", layout="wide")
 
 st.title("📈 AI Market Predictor")
-st.write("Analyze Indian Stocks (add `.NS` for NSE, e.g., `TATAMOTORS.NS`), global stocks, or crypto (e.g., `BTC-USD`).")
+st.write("Analyze Indian Stocks (add `.NS` for NSE, e.g., `TATAMOTORS.NS`), crypto in INR/USD (e.g., `BTC-INR`, `BTC-USD`), or global stocks.")
 
 # User Input
 symbol = st.text_input("Enter Stock or Crypto Symbol:", value="TATAMOTORS.NS").strip().upper()
@@ -52,9 +52,17 @@ if st.button("Analyze Stock"):
             start_date = end_date - timedelta(days=days)
             date_range = pd.date_range(start=start_date, end=end_date, freq='B')
             
-            # Set a realistic starting price depending on the symbol
+            # Set a realistic starting price depending on the symbol and currency currency rules
             np.random.seed(hash(symbol) % (2**32 - 1)) # Consistent chart pattern for the same stock
-            start_price = 500.0 if "NS" in symbol else (50000.0 if "BTC" in symbol or "ETH" in symbol else 150.0)
+            
+            if "NS" in symbol or "BO" in symbol:
+                start_price = 500.0
+            elif "BTC" in symbol:
+                start_price = 6200000.0 if "INR" in symbol else 75000.0
+            elif "ETH" in symbol:
+                start_price = 300000.0 if "INR" in symbol else 3500.0
+            else:
+                start_price = 150.0
             
             # Generate random walk price path
             returns = np.random.normal(0.0005, 0.015, len(date_range))
@@ -78,9 +86,14 @@ if st.button("Analyze Stock"):
         price_change = current_price - previous_price
         percent_change = (price_change / previous_price) * 100
         
+        # Dynamically determine the currency symbol (Checks for Indian stocks or INR pairs)
+        if "NS" in symbol or "BO" in symbol or "INR" in symbol:
+            currency_symbol = "₹"
+        else:
+            currency_symbol = "$"
+            
         # Display key metrics
         col1, col2, col3 = st.columns(3)
-        currency_symbol = "₹" if "NS" in symbol or "BO" in symbol else "$"
         col1.metric("Current Price", f"{currency_symbol}{current_price:.2f}")
         col2.metric("Daily Change", f"{price_change:+.2f} ({percent_change:+.2f}%)")
         col3.metric("System Mode", "Yahoo Live API" if data_fetched else "Sandbox Simulator")
