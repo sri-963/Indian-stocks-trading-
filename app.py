@@ -126,23 +126,14 @@ if st.button("Analyze Stock"):
         # Interactive Candlestick Chart
         st.subheader("Interactive Candlestick Chart")
         
-        fig = gofig =(data=[go.Candlestick(
-    x=df.index,
-    open=df['Open'],
-    high=df['High'],
-    low=df['Low'],
-    close=df['Close'],
-    increasing=dict(line=dict(color='#26a69a'), fillcolor='#26a69a'),
-    decreasing=dict(line=dict(color='#ef5350'), fillcolor='#ef5350')
-)])
-
+        fig = go.Figure(data=[go.Candlestick(
             x=df.index,
             open=df['Open'],
             high=df['High'],
             low=df['Low'],
             close=df['Close'],
-            increasing_line_color='#26a69a', decreasing_line_color='#ef5350',
-            increasing_fill_color='#26a69a', decreasing_fill_color='#ef5350'
+            increasing=dict(line=dict(color='#26a69a'), fillcolor='#26a69a'),
+            decreasing=dict(line=dict(color='#ef5350'), fillcolor='#ef5350')
         )])
         
         # Mobile-optimized dark-mode chart layout
